@@ -1,139 +1,276 @@
-/*Center the entire keyboard on the viewport. You can use vw and vh units of measure for setting the viewport size and flex to position the entire keyboard.
-
-Add a border radius for keyboard, keypad and keys as appropriate, to create a more realistic look of the corners.
-
-The current keyboard has a fixed-width keypad that doesn't fill the container on larger screens. Modify the CSS so that the keypad always fills 100% of the available width in the keyboard container, regardless of screen resolution.
-
-Add visual feedback when hovering over keys. White keys should turn light gray (#f0f0f0) and black keys should turn dark gray (#333) when hovered.
-
-Add smooth CSS transitions to all hover and active states created in exercise 2. The transitions should take 0.1 seconds.
-
-Add note labels (C, D, E, F, G, A, B) to the white keys, then repeat. Position them at the bottom of each white key. Style them with a small font size (10px) and centered alignment. Do the same exercise for black keys, by adding the appropriate labels (C#, Eb, F#, G#, Bb). In the end, for one octave (first 12 keys), the order of the labels should be: C C# D Eb E F F# G G# A Bb B. Then, repeat for the rest of the keys.
-
-Add realistic shadows to create depth:
-
-White keys should have an inset shadow
-Black keys should have a subtle drop shadow
-When hovered, the shadows should change to create a pressed-in effect*/
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tema Multimedia Pian</title>
+    <title>Wordle Fake</title>
     <style>
+        :root {
+            --bg-color: #121213;
+            --text-color: #ffffff;
+            --correct: #538d4e;
+            --present: #b59f3b;
+            --absent: #3a3a3c;
+            --border: #3a3a3c;
+        }
+
         body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            min-height: 100vh;
-            background-color: #222;
-            font-family: sans-serif;
-        }
-
-        .keyboard {
-            display: flex;
-            padding: 20px;
-            background-color: #111;
-            border-radius: 10px;
-            width: 90vw;
-            max-width: 1200px;
-            box-sizing: border-box;
-        }
-
-        .keypad {
-            display: flex;
-            width: 100%;
-            position: relative;
-        }
-
-        .key {
-            position: relative;
-            display: flex;
             justify-content: center;
-            align-items: flex-end;
-            padding-bottom: 10px;
-            cursor: pointer;
-            transition: all 0.1s ease-in-out;
-            user-select: none;
+            min-height: 100vh;
         }
 
-        .white {
-            height: 250px;
-            flex: 1;
-            background: white;
-            color: #333;
-            border: 1px solid #ccc;
-            border-radius: 0 0 5px 5px;
-            z-index: 1;
-            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1), 0 2px 5px rgba(0,0,0,0.2);
+        h1 {
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
-        .black {
-            height: 150px;
-            width: 6%;
-            margin: 0 -3%;
-            background: #000;
-            color: white;
-            border-radius: 0 0 3px 3px;
-            z-index: 2;
-            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        #stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #ccc;
         }
 
-        .white:hover {
-            background: #f0f0f0;
-            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.2);
+        #game-board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            grid-gap: 5px;
+            margin-bottom: 30px;
         }
 
-        .black:hover {
-            background: #333;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 5px;
         }
 
-        .label {
-            font-size: 10px;
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
             font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.4s ease, background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .cell.flip {
+            transform: rotateX(90deg);
+        }
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #guess-input {
+            padding: 10px;
+            font-size: 1.1rem;
+            background: #272729;
+            border: 2px solid var(--border);
+            color: white;
             text-align: center;
-            pointer-events: none;
+            text-transform: uppercase;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        #guess-input:focus {
+            border-color: #565758;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: var(--correct);
+            border: none;
+            color: white;
+            border-radius: 4px;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #message {
+            height: 20px;
+            margin-top: 10px;
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
 
-    <div class="keyboard">
-        <div class="keypad">
-            <div class="key white"><span class="label">C</span></div>
-            <div class="key black"><span class="label">C#</span></div>
-            <div class="key white"><span class="label">D</span></div>
-            <div class="key black"><span class="label">Eb</span></div>
-            <div class="key white"><span class="label">E</span></div>
-            <div class="key white"><span class="label">F</span></div>
-            <div class="key black"><span class="label">F#</span></div>
-            <div class="key white"><span class="label">G</span></div>
-            <div class="key black"><span class="label">G#</span></div>
-            <div class="key white"><span class="label">A</span></div>
-            <div class="key black"><span class="label">Bb</span></div>
-            <div class="key white"><span class="label">B</span></div>
-            
-            <div class="key white"><span class="label">C</span></div>
-            <div class="key black"><span class="label">C#</span></div>
-            <div class="key white"><span class="label">D</span></div>
-            <div class="key black"><span class="label">Eb</span></div>
-            <div class="key white"><span class="label">E</span></div>
-            <div class="key white"><span class="label">F</span></div>
-            <div class="key black"><span class="label">F#</span></div>
-            <div class="key white"><span class="label">G</span></div>
-            <div class="key black"><span class="label">G#</span></div>
-            <div class="key white"><span class="label">A</span></div>
-            <div class="key black"><span class="label">Bb</span></div>
-            <div class="key white"><span class="label">B</span></div>
-        </div>
+    <h1>Wordle Clone</h1>
+
+    <div id="stats">
+        <span>Played: <span id="played">0</span></span>
+        <span>Win %: <span id="win-pct">0</span></span>
+        <span>Streak: <span id="streak">0</span></span>
     </div>
 
+    <div id="game-board"></div>
+
+    <div class="input-area">
+        <input type="text" id="guess-input" maxlength="5" placeholder="Enter 5 letters" autocomplete="off">
+        <button id="submit-btn">Submit Guess</button>
+        <button id="new-game-btn" class="hidden">New Game</button>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const words = ["table", "chair", "piano", "mouse", "house", "plant", "brain", "cloud", "beach", "fruit", "media", "light", "sound", "water"];
+        let targetWord = "";
+        let currentGuessCount = 0;
+        let stats = JSON.parse(localStorage.getItem('wordle-stats')) || { played: 0, wins: 0, streak: 0 };
+
+        const board = document.getElementById('game-board');
+        const input = document.getElementById('guess-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const message = document.getElementById('message');
+
+        function initGame() {
+            targetWord = words[Math.floor(Math.random() * words.length)].toUpperCase();
+            currentGuessCount = 0;
+            board.innerHTML = '';
+            message.textContent = '';
+            input.value = '';
+            input.disabled = false;
+            submitBtn.classList.remove('hidden');
+            newGameBtn.classList.add('hidden');
+            updateStatsDisplay();
+
+            for (let i = 0; i < 6; i++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                for (let j = 0; j < 5; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    row.appendChild(cell);
+                }
+                board.appendChild(row);
+            }
+            input.focus();
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('played').textContent = stats.played;
+            const pct = stats.played === 0 ? 0 : Math.round((stats.wins / stats.played) * 100);
+            document.getElementById('win-pct').textContent = pct;
+            document.getElementById('streak').textContent = stats.streak;
+        }
+
+        function validateGuess(guess) {
+            if (guess.length !== 5) {
+                showMessage("Word must be 5 letters long!");
+                return false;
+            }
+            return true;
+        }
+
+        function showMessage(msg) {
+            message.textContent = msg;
+            setTimeout(() => message.textContent = '', 3000);
+        }
+
+        function checkGuess() {
+            const guess = input.value.toUpperCase();
+            if (!validateGuess(guess)) return;
+
+            const row = board.children[currentGuessCount];
+            const targetArr = targetWord.split('');
+            const guessArr = guess.split('');
+            const resultColors = new Array(5).fill('var(--absent)');
+
+            // Step 1: Find Greens (Correct spot)
+            guessArr.forEach((letter, i) => {
+                if (letter === targetArr[i]) {
+                    resultColors[i] = 'var(--correct)';
+                    targetArr[i] = null; // Mark as used
+                }
+            });
+
+            // Step 2: Find Yellows (Present but wrong spot)
+            guessArr.forEach((letter, i) => {
+                if (resultColors[i] !== 'var(--correct)' && targetArr.includes(letter)) {
+                    resultColors[i] = 'var(--present)';
+                    targetArr[targetArr.indexOf(letter)] = null;
+                }
+            });
+
+            // Animate and apply colors
+            guessArr.forEach((letter, i) => {
+                const cell = row.children[i];
+                cell.textContent = letter;
+                setTimeout(() => {
+                    cell.style.backgroundColor = resultColors[i];
+                    cell.style.borderColor = resultColors[i];
+                }, i * 100);
+            });
+
+            currentGuessCount++;
+            input.value = '';
+
+            if (guess === targetWord) {
+                endGame(true);
+            } else if (currentGuessCount === 6) {
+                endGame(false);
+            }
+        }
+
+        function endGame(isWin) {
+            input.disabled = true;
+            submitBtn.classList.add('hidden');
+            newGameBtn.classList.remove('hidden');
+            
+            stats.played++;
+            if (isWin) {
+                stats.wins++;
+                stats.streak++;
+                showMessage("Impressive!");
+            } else {
+                stats.streak = 0;
+                showMessage(`Game Over! Word was: ${targetWord}`);
+            }
+            localStorage.setItem('wordle-stats', JSON.stringify(stats));
+            updateStatsDisplay();
+        }
+
+        submitBtn.addEventListener('click', checkGuess);
+        
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkGuess();
+        });
+
+        newGameBtn.addEventListener('click', initGame);
+
+        initGame();
+    </script>
 </body>
 </html>
-
 </body>
 </html>
