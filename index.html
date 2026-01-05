@@ -1,0 +1,139 @@
+/*Center the entire keyboard on the viewport. You can use vw and vh units of measure for setting the viewport size and flex to position the entire keyboard.
+
+Add a border radius for keyboard, keypad and keys as appropriate, to create a more realistic look of the corners.
+
+The current keyboard has a fixed-width keypad that doesn't fill the container on larger screens. Modify the CSS so that the keypad always fills 100% of the available width in the keyboard container, regardless of screen resolution.
+
+Add visual feedback when hovering over keys. White keys should turn light gray (#f0f0f0) and black keys should turn dark gray (#333) when hovered.
+
+Add smooth CSS transitions to all hover and active states created in exercise 2. The transitions should take 0.1 seconds.
+
+Add note labels (C, D, E, F, G, A, B) to the white keys, then repeat. Position them at the bottom of each white key. Style them with a small font size (10px) and centered alignment. Do the same exercise for black keys, by adding the appropriate labels (C#, Eb, F#, G#, Bb). In the end, for one octave (first 12 keys), the order of the labels should be: C C# D Eb E F F# G G# A Bb B. Then, repeat for the rest of the keys.
+
+Add realistic shadows to create depth:
+
+White keys should have an inset shadow
+Black keys should have a subtle drop shadow
+When hovered, the shadows should change to create a pressed-in effect*/
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tema Multimedia Pian</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #222;
+            font-family: sans-serif;
+        }
+
+        .keyboard {
+            display: flex;
+            padding: 20px;
+            background-color: #111;
+            border-radius: 10px;
+            width: 90vw;
+            max-width: 1200px;
+            box-sizing: border-box;
+        }
+
+        .keypad {
+            display: flex;
+            width: 100%;
+            position: relative;
+        }
+
+        .key {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.1s ease-in-out;
+            user-select: none;
+        }
+
+        .white {
+            height: 250px;
+            flex: 1;
+            background: white;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 0 0 5px 5px;
+            z-index: 1;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1), 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .black {
+            height: 150px;
+            width: 6%;
+            margin: 0 -3%;
+            background: #000;
+            color: white;
+            border-radius: 0 0 3px 3px;
+            z-index: 2;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .white:hover {
+            background: #f0f0f0;
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.2);
+        }
+
+        .black:hover {
+            background: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .label {
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="keyboard">
+        <div class="keypad">
+            <div class="key white"><span class="label">C</span></div>
+            <div class="key black"><span class="label">C#</span></div>
+            <div class="key white"><span class="label">D</span></div>
+            <div class="key black"><span class="label">Eb</span></div>
+            <div class="key white"><span class="label">E</span></div>
+            <div class="key white"><span class="label">F</span></div>
+            <div class="key black"><span class="label">F#</span></div>
+            <div class="key white"><span class="label">G</span></div>
+            <div class="key black"><span class="label">G#</span></div>
+            <div class="key white"><span class="label">A</span></div>
+            <div class="key black"><span class="label">Bb</span></div>
+            <div class="key white"><span class="label">B</span></div>
+            
+            <div class="key white"><span class="label">C</span></div>
+            <div class="key black"><span class="label">C#</span></div>
+            <div class="key white"><span class="label">D</span></div>
+            <div class="key black"><span class="label">Eb</span></div>
+            <div class="key white"><span class="label">E</span></div>
+            <div class="key white"><span class="label">F</span></div>
+            <div class="key black"><span class="label">F#</span></div>
+            <div class="key white"><span class="label">G</span></div>
+            <div class="key black"><span class="label">G#</span></div>
+            <div class="key white"><span class="label">A</span></div>
+            <div class="key black"><span class="label">Bb</span></div>
+            <div class="key white"><span class="label">B</span></div>
+        </div>
+    </div>
+
+</body>
+</html>
+
+</body>
+</html>
